@@ -23,6 +23,7 @@ class AccessController {
     }).send(res);
   };
   login = async (req, res, next) => {
+    console.log("Login request body:", req.body);
     new SuccessResponse({
       message: "Login success",
       metadata: await AccessService.login(req.body),

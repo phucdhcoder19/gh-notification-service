@@ -1,77 +1,73 @@
 "use strict";
 
-const STATUS_CODE = {
+export const STATUS_CODE = {
   FORBIDDEN: 403,
   CONFLICT: 409,
   NOT_FOUND: 404,
 };
 
-const ResponseStatusCode = {
+export const ResponseStatusCode = {
   FORBIDDEN: "bad request",
-  CONFLICT: "Conflic error",
+  CONFLICT: "Conflict error",
 };
-const ReasonPharases = {
+
+export const ReasonPhrases = {
   FORBIDDEN: "Forbidden",
   UNAUTHORIZED: "Unauthorized",
   NOT_FOUND: "Not found",
 };
 
-class ErrorResponse extends Error {
+export class ErrorResponse extends Error {
   constructor(message, status) {
     super(message);
     this.status = status;
+
+    // Fix prototype chain when extending Error
+    Object.setPrototypeOf(this, new.target.prototype);
   }
 }
 
-class ConflicRequestError extends ErrorResponse {
+export class ConflictRequestError extends ErrorResponse {
   constructor(
     message = ResponseStatusCode.CONFLICT,
+    statusCode = STATUS_CODE.CONFLICT
+  ) {
+    super(message, statusCode);
+  }
+}
+
+export class BadRequestError extends ErrorResponse {
+  constructor(
+    message = ResponseStatusCode.FORBIDDEN,
     statusCode = STATUS_CODE.FORBIDDEN
   ) {
     super(message, statusCode);
   }
 }
 
-class BadRequestError extends ErrorResponse {
+export class AuthFailureError extends ErrorResponse {
   constructor(
-    message = ResponseStatusCode.CONFLICT,
+    message = ReasonPhrases.UNAUTHORIZED,
     statusCode = STATUS_CODE.FORBIDDEN
   ) {
     super(message, statusCode);
   }
 }
 
-class AuthFailureError extends ErrorResponse {
+export class NotFoundError extends ErrorResponse {
   constructor(
-    message = ReasonPharases.UNAUTHORIZED,
-    statusCode = STATUS_CODE.FORBIDDEN
-  ) {
-    super(message, statusCode);
-  }
-}
-
-class NotFoundError extends ErrorResponse {
-  constructor(
-    message = ReasonPharases.NOT_FOUND,
+    message = ReasonPhrases.NOT_FOUND,
     statusCode = STATUS_CODE.NOT_FOUND
   ) {
     super(message, statusCode);
   }
 }
 
-class ForbiddenError extends ErrorResponse {
+export class ForbiddenError extends ErrorResponse {
   constructor(
-    message = ReasonPharases.FORBIDDEN,
+    message = ReasonPhrases.FORBIDDEN,
     statusCode = STATUS_CODE.FORBIDDEN
   ) {
     super(message, statusCode);
   }
 }
-
-module.exports = {
-  ConflicRequestError,
-  BadRequestError,
-  AuthFailureError,
-  NotFoundError,
-  ForbiddenError,
-};

@@ -11,7 +11,7 @@ async function consumerOrderedMessage() {
   channel.prefetch(1);
 
   channel.consume(queueName, (msg) => {
-    const message = msg.content.toString();
+    const message = msg.content;
     setTimeout(() => {
       console.log(`message received: ${message}`);
       channel.ack(msg);

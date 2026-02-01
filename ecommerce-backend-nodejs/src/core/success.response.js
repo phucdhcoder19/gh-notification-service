@@ -1,53 +1,60 @@
-"use strict";
+// không cần import type nữa
+// import { Response } from "express";
 
-const STATUS_CODE = {
+export const STATUS_CODE = {
   OK: 200,
   CREATED: 201,
 };
 
-const ReasonStatusCode = {
+export const ReasonStatusCode = {
   OK: "Success",
   CREATED: "Created",
 };
 
-class SuccessResponse {
+export class SuccessResponse {
   constructor({
     message,
     statusCode = STATUS_CODE.OK,
     reasonStatusCode = ReasonStatusCode.OK,
     metadata = {},
-  }) {
-    this.message = !message ? reasonStatusCode : message;
+  } = {}) {
+    this.message = message ?? reasonStatusCode;
     this.status = statusCode;
     this.reason = reasonStatusCode;
     this.metadata = metadata;
   }
+
   send(res, headers = {}) {
-    return res.status(this.status).set(headers).json(this);
+    return res.status(this.status).set(headers).json({
+      message: this.message,
+      reason: this.reason,
+      metadata: this.metadata,
+    });
   }
 }
 
-class OK extends SuccessResponse {
+/* =======================
+   OK RESPONSE (200)
+======================= */
+
+export class OK extends SuccessResponse {
   constructor(message, metadata) {
     super({ message, metadata });
   }
 }
 
-class Created extends SuccessResponse {
-  constructor(
-    message,
-    statusCode = STATUS_CODE.CREATED,
-    reasonStatusCode = ReasonStatusCode.CREATED,
-    metadata = {},
-    options = {}
-  ) {
-    super({ message, statusCode, reasonStatusCode, metadata });
+/* =======================
+   CREATED RESPONSE (201)
+======================= */
+
+export class Created extends SuccessResponse {
+  constructor(message, metadata, options = {}) {
+    super({
+      message,
+      statusCode: STATUS_CODE.CREATED,
+      reasonStatusCode: ReasonStatusCode.CREATED,
+      metadata,
+    });
     this.options = options;
   }
 }
-
-module.exports = {
-  OK,
-  Created,
-  SuccessResponse,
-};

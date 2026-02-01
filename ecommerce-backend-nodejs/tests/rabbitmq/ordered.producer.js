@@ -8,9 +8,14 @@ async function consumerOrderedMessage() {
   await channel.assertQueue(queueName, { durable: true });
 
   for (let i = 0; i < 10; i++) {
-    const message = `Ordered Message ${i + 1}`;
-    console.log(`message sent: ${message}`);
-    channel.sendToQueue(queueName, Buffer.from(message), { persistent: true });
+    const message = {
+      orderId: i + 1,
+      content: `This is ordered message number ${i + 1}`,
+    };
+    console.log(`message sent: ${JSON.stringify(message)}`);
+    channel.sendToQueue(queueName, Buffer.from(JSON.stringify(message)), {
+      persistent: true,
+    });
   }
 
   setTimeout(() => {

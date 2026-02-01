@@ -18,6 +18,8 @@ const {
 } = require("../models/repositories/product.repo");
 const { removeUndefinedObject, updateNestedObjectParser } = require("../utils");
 const { pushNotiToSystem } = require("./notification.service");
+const producerQueueService = require("./producerQueue.service");
+const ConsumerCreateProductMessage = require("./consumerQueue.service");
 //define Factory class to create product instances based on type
 class ProductFactory {
   /* 
@@ -133,7 +135,20 @@ class Product {
       });
 
       //push notification to system
-      pushNotiToSystem({
+
+      // pushNotiToSystem({
+      //   type: "SHOP-001",
+      //   senderId: this.product_shop,
+      //   receivedId: 1, //system
+      //   content: newProduct._id,
+      //   options: {
+      //     productName: this.product_name,
+      //     shopName: this.product_shop,
+      //   },
+      // })
+      //   .then((rs) => console.log("Push noti success:", rs))
+      //   .catch((err) => console.log("Push noti error:", err));
+      const payload = {
         type: "SHOP-001",
         senderId: this.product_shop,
         receivedId: 1, //system
@@ -142,9 +157,9 @@ class Product {
           productName: this.product_name,
           shopName: this.product_shop,
         },
-      })
-        .then((rs) => console.log("Push noti success:", rs))
-        .catch((err) => console.log("Push noti error:", err));
+      };
+      await producerQueueService.sendCreateProductMessage(payload);
+      await ConsumerCreateProductMessage.consumeCreateProductMessage();
     }
     return newProduct;
   }
@@ -214,6 +229,6 @@ class Electronic extends Product {
 }
 ProductFactory.registerProductType("Clothing", Clothing);
 ProductFactory.registerProductType("Electronic", Electronic);
-ProductFactory.registerProductType("Furniture", Furniture);
+ProductFactory.registerProductType("Furniture", furniture);
 
 module.exports = ProductFactory;

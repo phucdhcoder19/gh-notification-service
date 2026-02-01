@@ -74,7 +74,6 @@ const authenticationV2 = asyncHandler(async (req, res, next) => {
     5. check keyStore with userId
     6. Ok all => return next
   */
-
   const userId = req.headers[HEADER.CLIENT_ID];
   if (!userId) throw new AuthFailureError("Invalid request");
 

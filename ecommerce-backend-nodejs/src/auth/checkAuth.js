@@ -32,6 +32,7 @@ const apiKey = async (req, res, next) => {
 };
 
 const checkPermission = (permission) => {
+  console.log("Check permission middleware:", permission);
   return (req, res, next) => {
     try {
       const { objKey } = req;

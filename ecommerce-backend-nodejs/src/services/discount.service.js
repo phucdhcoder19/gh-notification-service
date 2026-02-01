@@ -22,6 +22,7 @@ const {
 
 class DiscountService {
   static async createDiscountCode(payload) {
+    console.log("Create discount code service:", payload);
     const {
       code,
       start_date,
@@ -41,15 +42,15 @@ class DiscountService {
       type,
     } = payload;
     if (
-      new Date(start_date) >= new Date(end_date) ||
+      new Date(start_date) > new Date(end_date) ||
       new Date(end_date) < new Date()
     ) {
       throw new BadRequestError("Invalid discount period");
     }
 
-    if (new Date(start_date) < new Date()) {
-      throw new BadRequestError("Discount start date must be in the future");
-    }
+    // if (new Date(start_date) < new Date()) {
+    //   throw new BadRequestError("Discount start date must be in the future");
+    // }
 
     //create index for code + shopId
     const foundDiscount = await discount.findOne({
@@ -58,7 +59,7 @@ class DiscountService {
     });
 
     if (foundDiscount && foundDiscount.discount_is_active === true) {
-      throw new BadRequestError("Discount code already exists");
+      throw new BadRequestError("Discount code already exists a");
     }
 
     const newDiscount = await discount.create({
@@ -96,6 +97,8 @@ class DiscountService {
     limit,
     page,
   }) {
+    console.log("code", code);
+    console.log("shopId", shopId);
     //create index for code + shopId
     const foundDiscount = await discount
       .findOne({
@@ -104,6 +107,7 @@ class DiscountService {
       })
       .lean();
 
+    console.log("foundDiscount", foundDiscount);
     if (!foundDiscount || !foundDiscount.discount_is_active) {
       throw new NotFoundError("Discount code not found");
     }
@@ -163,6 +167,8 @@ class DiscountService {
   */
 
   static async getDiscountAmount({ code, shopId, userId, products }) {
+    console.log("foundDiscount");
+
     const foundDiscount = await checkDiscountExists({
       filter: {
         discount_code: code,
@@ -184,6 +190,8 @@ class DiscountService {
       discount_type,
       discount_value,
       discount_max_value,
+      discount_start_date,
+      discount_end_date,
     } = foundDiscount;
     if (!discount_is_active) {
       throw new BadRequestError("Discount code is not active");
@@ -194,8 +202,8 @@ class DiscountService {
     }
 
     if (
-      new Date() < new Date(foundDiscount.discount_start_date) ||
-      new Date() > new Date(foundDiscount.discount_end_date)
+      new Date() < new Date(discount_start_date) ||
+      new Date() > new Date(discount_end_date)
     ) {
       throw new BadRequestError("Discount code is not valid at this time");
     }

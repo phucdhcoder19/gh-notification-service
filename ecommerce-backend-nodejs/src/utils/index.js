@@ -6,7 +6,7 @@ const getInfoData = ({ fields = [], object = {} }) => {
 };
 
 const convertToObjectIdMongodb = (id) => {
-  return mongoose.Types.ObjectId(id);
+  return new mongoose.Types.ObjectId(id);
 };
 const getSelectData = (select = []) => {
   return Object.fromEntries(select.map((el) => [el, 1]));

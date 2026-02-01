@@ -4,6 +4,7 @@ const helmet = require("helmet");
 const compression = require("compression");
 const app = express();
 app.use(express.json());
+require("dotenv").config();
 app.use(express.urlencoded({ extended: true }));
 //init middlewares
 //app.use(morgan("dev"));

@@ -1,7 +1,8 @@
 "use strict";
 const { BadRequestError } = require("../core/error.response");
 const { product, clothing, electronic } = require("../models/product.model");
-
+const ProducerQueueService = require("./producerQueue.service");
+const ConsumerCreateProductMessage = require("./consumerQueue.service");
 //define Factory class to create product instances based on type
 class ProductFactory {
   /* 
@@ -16,6 +17,8 @@ class ProductFactory {
 
   static async createProduct(type, payload) {
     const productClass = ProductFactory.productRegistry[type];
+    await ProducerQueueService.sendCreateProductMessage(payload);
+    await ConsumerCreateProductMessage.consumeCreateProductMessage();
     console.log("productClass:", productClass);
     if (!productClass)
       throw new BadRequestError(`Invalid product type: ${type}`);
